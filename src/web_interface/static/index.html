@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 Robot IA - Interface de Conversation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #007bff;
+            --primary-hover: #3399ff;
+            --success: #00ff99;
+            --dark-bg: #0d0d0d;
+            --darker-bg: #0a0a0a;
+            --card-bg: #1e1e1e;
+            --border: #333;
+            --text: #f0f0f0;
+            --text-secondary: #aaa;
+            --user-msg: #0057ff;
+            --robot-msg: #222;
+            --shadow: rgba(0, 0, 0, 0.3);
+            --gradient: linear-gradient(135deg, #007bff 0%, #00ff99 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--dark-bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            background: var(--darker-bg);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 2px 10px var(--shadow);
+            z-index: 10;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            background: var(--gradient);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 600;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ff4444;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.connected {
+            background: var(--success);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        #chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #chat {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .welcome-message {
+            text-align: center;
+            margin: 20px auto;
+            max-width: 600px;
+            padding: 20px;
+            background: rgba(30, 30, 30, 0.7);
+            border-radius: 15px;
+            border-left: 4px solid var(--success);
+        }
+
+        .welcome-message h3 {
+            margin-bottom: 10px;
+            color: var(--success);
+        }
+
+        .welcome-message p {
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .msg {
+            padding: 15px 18px;
+            border-radius: 15px;
+            max-width: 75%;
+            word-wrap: break-word;
+            position: relative;
+            box-shadow: 0 2px 5px var(--shadow);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user {
+            background: var(--user-msg);
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+
+        .robot {
+            background: var(--robot-msg);
+            align-self: flex-start;
+            border-left: 4px solid var(--success);
+            border-bottom-left-radius: 5px;
+        }
+
+        .msg-time {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 15px 18px;
+            background: var(--robot-msg);
+            border-radius: 15px;
+            align-self: flex-start;
+            border-left: 4px solid var(--success);
+            margin-bottom: 10px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        footer {
+            padding: 15px 20px;
+            background: var(--darker-bg);
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+        }
+
+        #input-container {
+            flex: 1;
+            display: flex;
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: border 0.3s;
+        }
+
+        #input-container:focus-within {
+            border-color: var(--primary);
+        }
+        #voiceBtn {
+    background: #222;
+    color: var(--success);
+    border: 1px solid #333;
+    border-radius: 10px;
+    padding: 0 15px;
+}
+
+#voiceBtn.listening {
+    background: var(--success);
+    color: black;
+    animation: pulse 1s infinite;
+}
+
+
+        #inputMsg {
+            flex: 1;
+            padding: 15px;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-size: 16px;
+            outline: none;
+        }
+
+        #inputMsg::placeholder {
+            color: var(--text-secondary);
+        }
+
+        #sendBtn {
+            padding: 0 25px;
+            background: var(--primary);
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #sendBtn:hover {
+            background: var(--primary-hover);
+        }
+
+        #sendBtn:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .action-btn {
+            padding: 15px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #2a2a2a;
+            color: var(--success);
+        }
+
+        /* Scrollbar personnalisée */
+        #chat::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #chat::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #chat::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 4px;
+        }
+
+        #chat::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .msg {
+                max-width: 85%;
+            }
+            
+            .logo-text {
+                font-size: 18px;
+            }
+            
+            footer {
+                padding: 10px;
+            }
+            
+            #sendBtn span {
+                display: none;
+            }
+            
+            #sendBtn {
+                padding: 0 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div class="logo-text">Robot IA Assistant</div>
+        </div>
+        <div class="status">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="statusText">Connexion...</span>
+        </div>
+    </header>
+
+    <div id="chat-container">
+        <div id="chat">
+            <div class="welcome-message">
+                <h3>👋 Bienvenue sur l'interface du Robot Intelligent</h3>
+                <p>Posez vos questions et interagissez avec l'IA. Le robot est conçu pour vous aider avec des réponses précises et intelligentes.</p>
+            </div>
+        </div>
+        
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+    <div id="input-container">
+        <input id="inputMsg" type="text" placeholder="Écrire votre message ici..." autocomplete="off">
+        <button id="sendBtn" disabled>
+            <i class="fas fa-paper-plane"></i>
+            <span>Envoyer</span>
+        </button>
+        <button class="action-btn" id="voiceBtn" title="Parler au robot">
+            <i class="fas fa-microphone"></i>
+        </button>
+    </div>
+
+    <div class="action-buttons">
+        <button class="action-btn" id="clearBtn" title="Effacer la conversation">
+            <i class="fas fa-trash-alt"></i>
+        </button>
+    </div>
+</footer>
+    <script>
+        // Éléments DOM
+        const chat = document.getElementById('chat');
+        const inputMsg = document.getElementById('inputMsg');
+        const sendBtn = document.getElementById('sendBtn');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const clearBtn = document.getElementById('clearBtn');
+
+        // Connexion WebSocket
+        let ws;
+        let isConnected = false;
+        let reconnectAttempts = 0;
+        const maxReconnectAttempts = 5;
+
+        function connectWebSocket() {
+            const host = window.location.hostname || 'localhost';
+            ws = new WebSocket(`ws://${host}:8000/ws`);
+
+            ws.onopen = () => {
+                isConnected = true;
+                reconnectAttempts = 0;
+                updateStatus('connected', 'Connecté');
+                addSystemMessage('Connexion établie avec le serveur.', 'success');
+                sendBtn.disabled = false;
+            };
+
+            ws.onmessage = (event) => {
+                try {
+                    const msg = JSON.parse(event.data);
+                    if (msg.type === "robot_response") {
+                        hideTypingIndicator();
+                        addMessage(msg.data, "robot");
+                    } else if (msg.type === "error") {
+                        hideTypingIndicator();
+                        addSystemMessage(`Erreur: ${msg.data}`, 'error');
+                    }
+                } catch (e) {
+                    console.error('Erreur parsing message:', e);
+                }
+            };
+
+            ws.onclose = () => {
+                isConnected = false;
+                updateStatus('disconnected', 'Déconnecté');
+                sendBtn.disabled = true;
+                
+                if (reconnectAttempts < maxReconnectAttempts) {
+                    reconnectAttempts++;
+                    const delay = Math.min(3000 * reconnectAttempts, 10000);
+                    addSystemMessage(`Tentative de reconnexion dans ${delay/1000}s...`, 'info');
+                    
+                    setTimeout(() => {
+                        connectWebSocket();
+                    }, delay);
+                } else {
+                    addSystemMessage('Impossible de se reconnecter. Veuillez rafraîchir la page.', 'error');
+                }
+            };
+
+            ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+                updateStatus('error', 'Erreur de connexion');
+            };
+        }
+
+        // Fonctions d'interface
+        function updateStatus(state, text) {
+            statusDot.className = 'status-dot ' + state;
+            statusText.textContent = text;
+        }
+
+        function addMessage(text, sender) {
+            const div = document.createElement('div');
+            div.classList.add('msg', sender);
+            
+            // Échapper le HTML pour la sécurité
+            const escapedText = text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            
+            // Formatage simple (liens, retours à la ligne)
+            const formattedText = escapedText
+                .replace(/\n/g, '<br>')
+                .replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" style="color: #00ff99;">$1</a>');
+            
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            div.innerHTML = `
+                <div class="msg-content">${formattedText}</div>
+                <div class="msg-time">${time}</div>
+            `;
+            
+            chat.appendChild(div);
+            scrollToBottom();
+        }
+
+        function addSystemMessage(text, type = 'info') {
+            const div = document.createElement('div');
+            div.classList.add('msg', 'robot');
+            div.style.fontStyle = 'italic';
+            div.style.opacity = '0.8';
+            div.style.backgroundColor = type === 'error' ? '#3a1e1e' : type === 'success' ? '#1e3a1e' : '#2a2a2a';
+            div.style.borderLeftColor = type === 'error' ? '#ff4444' : type === 'success' ? '#00ff99' : '#888';
+            
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            div.innerHTML = `
+                <div class="msg-content">${text}</div>
+                <div class="msg-time">${time}</div>
+            `;
+            
+            chat.appendChild(div);
+            scrollToBottom();
+        }
+
+        function showTypingIndicator() {
+            typingIndicator.style.display = 'block';
+            scrollToBottom();
+        }
+
+        function hideTypingIndicator() {
+            typingIndicator.style.display = 'none';
+        }
+
+        function scrollToBottom() {
+            setTimeout(() => {
+                chat.scrollTop = chat.scrollHeight;
+            }, 100);
+        }
+
+        function sendMessage() {
+            const text = inputMsg.value.trim();
+            if (text === "" || !isConnected) return;
+
+            addMessage(text, "user");
+            
+            // Simulation d'indicateur de frappe
+            showTypingIndicator();
+            
+            // Envoyer le message
+            ws.send(text);
+            inputMsg.value = "";
+            inputMsg.focus();
+        }
+
+        function clearChat() {
+            if (confirm('Voulez-vous vraiment effacer toute la conversation ?')) {
+                // Garder uniquement le message de bienvenue
+                const welcomeMsg = chat.querySelector('.welcome-message');
+                chat.innerHTML = '';
+                if (welcomeMsg) {
+                    chat.appendChild(welcomeMsg);
+                }
+                addSystemMessage('Conversation effacée.', 'info');
+            }
+        }
+
+        // Gestionnaires d'événements
+        sendBtn.onclick = sendMessage;
+
+        inputMsg.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        inputMsg.addEventListener('input', () => {
+            // Activer/désactiver le bouton d'envoi
+            sendBtn.disabled = !isConnected || inputMsg.value.trim() === "";
+        });
+
+        clearBtn.onclick = clearChat;
+
+        // Initialisation
+        connectWebSocket();
+        inputMsg.focus();
+        //---------------------------------------------
+// 🎤 Reconnaissance Vocale (Web Speech API)
+//---------------------------------------------
+const voiceBtn = document.getElementById("voiceBtn");
+
+let recognizing = false;
+let recognition;
+
+if ("webkitSpeechRecognition" in window) {
+    recognition = new webkitSpeechRecognition();
+    recognition.lang = "fr-FR";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onstart = () => {
+        recognizing = true;
+        voiceBtn.classList.add("listening");
+        addSystemMessage("🎤 En écoute... Parlez maintenant.", "info");
+    };
+
+    recognition.onresult = (event) => {
+        const text = event.results[0][0].transcript;
+        addMessage(text, "user");
+        ws.send(text);
+        showTypingIndicator();
+    };
+
+    recognition.onerror = (event) => {
+        addSystemMessage("Erreur micro : " + event.error, "error");
+    };
+
+    recognition.onend = () => {
+        recognizing = false;
+        voiceBtn.classList.remove("listening");
+    };
+}
+
+voiceBtn.onclick = () => {
+    if (!recognition) {
+        alert("Votre navigateur ne supporte pas la reconnaissance vocale.");
+        return;
+    }
+    if (!recognizing) recognition.start();
+};
+
+    </script>
+</body>
+</html>

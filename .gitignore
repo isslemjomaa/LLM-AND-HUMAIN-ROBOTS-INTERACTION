@@ -1,0 +1,15 @@
+# ROS2
+build/
+install/
+log/
+
+# VS Code
+.vscode/
+*.db
+
+# Python
+__pycache__/
+*.pyc
+
+# Temp
+*.log

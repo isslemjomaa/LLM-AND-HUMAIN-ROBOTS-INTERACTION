@@ -1,0 +1,51 @@
+<?xml version="1.0" ?>
+<sdf version="1.7">
+  <world name="simple_robot_world">
+    
+    <!-- Environnement de base -->
+    <include>
+      <uri>model://sun</uri>
+    </include>
+    <include>
+      <uri>model://ground_plane</uri>
+    </include>
+    
+    <!-- Robot simple contrôlable -->
+    <model name="simple_robot">
+      <static>false</static>
+      <pose>0 0 0.3 0 0 0</pose>
+      
+      <link name="chassis">
+        <pose>0 0 0.1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.4 0.2 0.1</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.4 0.2 0.1</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.1 0.5 0.8 1</ambient>
+            <diffuse>0.1 0.5 0.8 1</diffuse>
+          </material>
+        </visual>
+        
+        <!-- Plugin de contrôle différentiel -->
+        <plugin name="differential_drive" filename="libgazebo_ros_diff_drive.so">
+          <command_topic>/cmd_vel</command_topic>
+          <odometry_topic>odom</odometry_topic>
+          <odometry_frame>odom</odometry_frame>
+          <robot_base_frame>chassis</robot_base_frame>
+        </plugin>
+      </link>
+      
+    </model>
+    
+  </world>
+</sdf>
